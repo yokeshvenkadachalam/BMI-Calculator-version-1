@@ -1,0 +1,107 @@
+import React, { useState, useEffect } from 'react';
+import { View, Text, TextInput, Button, StyleSheet } from 'react-native';
+
+export default function App() {
+  const [name, setName] = useState('Guest');
+  const [weight, setWeight] = useState(90);
+  const [height, setHeight] = useState(180);
+  const [bmi, setBmi] = useState(27);
+  const [message, setMessage] = useState('');
+  const [optimalWeight, setOptimalWeight] = useState('');
+  const [time, setTime] = useState(new Date().toLocaleTimeString());
+
+  useEffect(() => {
+    const timer = setInterval(() => {
+      setTime(new Date().toLocaleTimeString());
+    }, 60000);
+    return () => clearInterval(timer);
+  }, []);
+
+  const calculateBMI = () => {
+    const heightSquared = (height / 100) * (height / 100);
+    const calculatedBmi = weight / heightSquared;
+    const low = Math.round(18.5 * heightSquared);
+    const high = Math.round(24.99 * heightSquared);
+    let message = '';
+
+    if (calculatedBmi >= 18.5 && calculatedBmi <= 24.99) {
+      message = 'You are in a healthy weight range';
+    } else if (calculatedBmi >= 25 && calculatedBmi <= 29.9) {
+      message = 'You are overweight';
+    } else if (calculatedBmi >= 30) {
+      message = 'You are obese';
+    } else {
+      message = 'You are underweight';
+    }
+
+    setBmi(Math.round(calculatedBmi * 100) / 100);
+    setMessage(message);
+    setOptimalWeight(`Your suggested weight range is between ${low} - ${high}`);
+  };
+
+  return (
+    <View style={styles.container}>
+      <Text style={styles.header}>BMI Calculator</Text>
+
+      <Text>Please enter your name:</Text>
+      <TextInput
+        style={styles.input}
+        value={name}
+        onChangeText={setName}
+        placeholder="Enter your name"
+      />
+
+      <Text>Enter your height in cm:</Text>
+      <TextInput
+        style={styles.input}
+        value={height.toString()}
+        onChangeText={(text) => setHeight(Number(text))}
+        placeholder="Height in cm"
+        keyboardType="numeric"
+      />
+
+      <Text>Enter your weight in kg:</Text>
+      <TextInput
+        style={styles.input}
+        value={weight.toString()}
+        onChangeText={(text) => setWeight(Number(text))}
+        placeholder="Weight in kg"
+        keyboardType="numeric"
+      />
+
+      <Button title="Submit" onPress={calculateBMI} />
+
+      <Text style={styles.result}>
+        Hello {name}, How are you? It's currently {time}.
+      </Text>
+      <Text style={styles.result}>Your BMI is: {bmi}</Text>
+      <Text style={styles.result}>{message}</Text>
+      <Text style={styles.result}>{optimalWeight}</Text>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+    justifyContent: 'center',
+    padding: 16,
+  },
+  header: {
+    fontSize: 24,
+    textAlign: 'center',
+    marginBottom: 20,
+  },
+  input: {
+    height: 40,
+    borderColor: '#ddd',
+    borderWidth: 1,
+    marginBottom: 20,
+    paddingLeft: 8,
+  },
+  result: {
+    fontSize: 16,
+    marginTop: 10,
+    textAlign: 'center',
+  },
+});
